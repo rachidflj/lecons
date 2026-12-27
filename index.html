@@ -2,12 +2,61 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mes leçons</title>
+  <style>
+    /* Les couleurs de mes plateformes */
+    :root{
+      --bleu-marine:#163f6e;
+      --bleu:#1d5fa8;
+      --mauve:#7b4fb4;
+      --fond:#eef1ec;
+    }
+    body{margin:0;background:var(--fond);font-family:system-ui,sans-serif;color:#17201a}
+
+    /* Le bandeau du haut */
+    header{background:var(--bleu-marine);color:white;text-align:center;padding:32px 20px}
+    header h1{margin:0;font-size:34px}
+    header p{margin:8px 0 0;color:#cfdcec}
+
+    /* Les liens deviennent des cartes */
+    main{max-width:560px;margin:28px auto;padding:0 16px}
+    a{
+      display:block;                       /* le lien prend toute la largeur */
+      margin-bottom:16px;
+      padding:18px 20px;
+      background:white;
+      border-radius:10px;
+      border-left:6px solid var(--mauve);  /* bordure mauve à gauche */
+      box-shadow:0 2px 6px rgba(0,0,0,.12);
+      color:var(--bleu);
+      font-weight:bold;
+      font-size:18px;
+      text-decoration:none;                /* pas de soulignement */
+    }
+    a small{display:block;color:#5b665e;font-weight:normal;font-size:14px;margin-top:4px}
+    a:hover{background:#f3eefa}            /* mauve très clair au survol */
+
+    footer{text-align:center;color:#5b665e;font-size:13px;padding:10px 0 30px}
+  </style>
 </head>
 <body>
-  <h1>Mes leçons</h1>
-  <a href="lecon1.html">Leçon 1 : couleurs, cases et images</a><br>
-  <a href="lecon2.html">Leçon 2 : boutons, formulaire et tableau</a><br>
-  <a href="lecon3.html">Leçon 3 : mes avis depuis Google Sheet</a>
+
+  <header>
+    <h1>Mes leçons</h1>
+    <p>Créer une plateforme web · Ateliers Centraux</p>
+  </header>
+
+  <main>
+    <a href="lecon1.html">Leçon 1 : couleurs, cases et images
+      <small>CSS : variables de couleur, cases, colonnes, logo et engrenage</small></a>
+    <a href="lecon2.html">Leçon 2 : boutons, formulaire et tableau
+      <small>HTML : button, input, select, table et pastilles colorées</small></a>
+    <a href="lecon3.html">Leçon 3 : mes avis depuis Google Sheet
+      <small>JavaScript : fetch, boucle, compteurs et recherche</small></a>
+  </main>
+
+  <footer>Réalisé par Rachid · décembre 2026</footer>
+
 </body>
 </html>
