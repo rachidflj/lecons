@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leçon 3 - JavaScript et Google Sheet</title>
+
+<style>
+:root{
+  --bleu-marine:#163f6e; --bleu:#1d5fa8; --vert:#3f6b1c;
+  --rouge:#c62828; --orange:#c77700; --fond:#eef1ec;
+}
+body{margin:0;background:var(--fond);font-family:system-ui,sans-serif;color:#17201a}
+.bandeau{background:var(--bleu-marine);color:white;padding:24px 20px;text-align:center}
+.bandeau h1{margin:0}
+main{max-width:900px;margin:0 auto;padding:20px}
+.carte{background:white;border-radius:10px;padding:20px;margin-bottom:24px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+
+.btn{background:var(--bleu);color:white;border:none;border-radius:8px;padding:12px 22px;
+     font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.15)}
+input{padding:10px;font-size:16px;border:2px solid #c9d0c6;border-radius:8px;font-family:inherit;width:260px}
+.barre{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#message{color:#5b665e;margin:12px 0 0}
+
+/* Les cases indicateurs (comme en leçon 1) */
+.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.case{background:white;border-radius:8px;padding:14px;border-top:5px solid var(--bleu);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.case small{color:#5b665e;font-weight:bold}
+.case b{display:block;font-size:32px}
+.case.verte{border-top-color:#2e7d32}
+.case.orange{border-top-color:var(--orange)}
+.case.rouge{border-top-color:var(--rouge)}
+
+/* Le tableau (comme en leçon 2) */
+table{width:100%;border-collapse:collapse}
+th{background:var(--vert);color:white;text-align:left;padding:10px}
+td{padding:10px;border-bottom:1px solid #dde3da}
+tr:nth-child(even) td{background:#f4f7f2}
+.pastille{color:white;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.termine{background:#2e7d32} .encours{background:var(--orange)} .bloque{background:var(--rouge)}
+
+@media(max-width:600px){ .cases{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+
+<body>
+<div class="bandeau"><h1>Leçon 3 · Mes avis depuis Google Sheet</h1></div>
+
+<main>
+  <div class="carte">
+    <div class="barre">
+      <button class="btn" id="charger">Charger les avis</button>
+      <input id="recherche" type="search" placeholder="Rechercher un avis…">
+    </div>
+    <p id="message">Clique sur « Charger les avis ».</p>
+  </div>
+
+  <!-- Les cases : leurs chiffres seront écrits par le JavaScript -->
+  <div class="cases carte" style="background:none;box-shadow:none;padding:0">
+    <div class="case"><small>Total</small><b id="nb-total">–</b></div>
+    <div class="case verte"><small>Terminés</small><b id="nb-termine">–</b></div>
+    <div class="case orange"><small>En cours</small><b id="nb-encours">–</b></div>
+    <div class="case rouge"><small>Bloqués</small><b id="nb-bloque">–</b></div>
+  </div>
+
+  <div class="carte">
+    <table>
+      <thead><tr><th>N° avis</th><th>Service</th><th>Statut</th><th>Livraison</th><th>Motif</th></tr></thead>
+      <!-- Le tableau est vide : le JavaScript va le remplir -->
+      <tbody id="lignes"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   LEÇON 3 : LE JAVASCRIPT
+   Le JavaScript, c'est ce qui fait BOUGER la page :
+   aller chercher des données, calculer, remplir les cases et le tableau.
+   ===================================================================== */
+
+// ---------------------------------------------------------------------
+// 1) UNE VARIABLE : une "boîte" qui garde une valeur.
+//    const = la valeur ne changera pas.
+//    👉 COLLE ICI ton lien CSV de Feuille 7 (celui qui finit par output=csv)
+// ---------------------------------------------------------------------
+const LIEN_CSV ='https://docs.google.com/spreadsheets/d/e/2PACX-1vQxe8dJ-4V3vcNynKyzHJiXFvi-ib2V88ykmR1ejNHMCKFN7GzMTsU9UR34UU_gth1Ng6ol1XqkoWOL/pub?gid=1426441809&single=true&output=csv';
+
+// let = une variable dont la valeur peut changer.
+// Ici, on gardera la liste de tous les avis une fois chargés.
+let tousLesAvis = [];
+
+
+// ---------------------------------------------------------------------
+// 2) UNE FONCTION : un groupe d'instructions qui porte un nom.
+//    On l'écrit une fois, on l'utilise quand on veut : charger()
+//    async / await = "attendre" que Google réponde (ça prend un moment).
+// ---------------------------------------------------------------------
+async function charger(){
+  ecrireMessage('Chargement…');
+
+  // 3) UNE CONDITION : if (si) ... else (sinon)
+  if (LIEN_CSV === 'COLLE_TON_LIEN_ICI') {
+    // pas encore de lien : on utilise des exemples
+    tousLesAvis = EXEMPLES;
+    ecrireMessage('Mode exemple : colle ton lien CSV dans LIEN_CSV pour voir tes vrais avis.');
+  } else {
+    try {
+      // fetch = "va chercher" le fichier sur Internet
+      const reponse = await fetch(LIEN_CSV);
+      const texte = await reponse.text();      // le contenu du fichier CSV
+      tousLesAvis = lireCSV(texte);            // on le transforme en liste
+      ecrireMessage(tousLesAvis.length + ' avis chargés depuis Google Sheet à ' +
+                    new Date().toLocaleTimeString('fr-FR'));
+    } catch (erreur) {
+      ecrireMessage('Impossible de lire le lien. Vérifie qu\'il finit par output=csv.');
+      return;   // on arrête la fonction ici
+    }
+  }
+  afficher();
+}
+
+
+// ---------------------------------------------------------------------
+// 4) AFFICHER : remplir les cases et le tableau
+// ---------------------------------------------------------------------
+function afficher(){
+  // ce que l'utilisateur a tapé dans la recherche (en majuscules)
+  const mot = document.getElementById('recherche').value.toUpperCase();
+
+  // filter = garder seulement les avis qui contiennent le mot cherché
+  const liste = tousLesAvis.filter(a =>
+    (a.numero_AVIS + ' ' + a.SERVICE + ' ' + a.statut).toUpperCase().includes(mot));
+
+  // 5) COMPTER : on part de 0 et on ajoute 1 à chaque avis trouvé
+  let termine = 0, encours = 0, bloque = 0;
+  let html = '';
+
+  // 6) UNE BOUCLE : "pour chaque avis de la liste, fais ceci"
+  for (const avis of liste) {
+    const s = statutPropre(avis.statut);
+
+    let couleur = 'encours';
+    if (s === 'TERMINEE') { couleur = 'termine'; termine++; }
+    else if (s === 'BLOQUEE') { couleur = 'bloque'; bloque++; }
+    else { encours++; }
+
+    // on fabrique une ligne <tr> en texte, comme en leçon 2
+    html += `<tr>
+      <td><b>${avis.numero_AVIS}</b></td>
+      <td>${avis.SERVICE || ''}</td>
+      <td><span class="pastille ${couleur}">${s}</span></td>
+      <td>${avis.date_livraison || '—'}</td>
+      <td>${avis.motif_blocage || ''}</td>
+    </tr>`;
+  }
+
+  // 7) ÉCRIRE DANS LA PAGE : on trouve l'élément par son id
+  //    et on change son contenu
+  document.getElementById('lignes').innerHTML =
+    html || '<tr><td colspan="5">Aucun avis trouvé.</td></tr>';
+  document.getElementById('nb-total').textContent   = liste.length;
+  document.getElementById('nb-termine').textContent = termine;
+  document.getElementById('nb-encours').textContent = encours;
+  document.getElementById('nb-bloque').textContent  = bloque;
+}
+
+
+// ---------------------------------------------------------------------
+// 8) LES ÉVÉNEMENTS : "quand il se passe ceci, fais cela"
+// ---------------------------------------------------------------------
+// quand on CLIQUE sur le bouton → charger
+document.getElementById('charger').addEventListener('click', charger);
+// quand on TAPE dans la recherche → réafficher (filtré)
+document.getElementById('recherche').addEventListener('input', afficher);
+
+
+// =====================================================================
+//  OUTILS (pas besoin de tout comprendre pour l'instant)
+// =====================================================================
+
+// Écrire un petit message sous le bouton
+function ecrireMessage(texte){
+  document.getElementById('message').textContent = texte;
+}
+
+// "terminee", "Terminée", "TERMINEE" → "TERMINEE"   (même chose pour les autres)
+function statutPropre(s){
+  s = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  if (s.startsWith('TERMIN')) return 'TERMINEE';
+  if (s.startsWith('BLOQU'))  return 'BLOQUEE';
+  return s || 'EN COURS';
+}
+
+// Transformer le texte CSV en liste d'avis.
+// Ligne 1 = les titres des colonnes ; chaque ligne suivante = un avis.
+function lireCSV(texte){
+  const lignes = [];
+  let ligne = [], champ = '', guillemets = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (guillemets) {
+      if (c === '"' && texte[i + 1] === '"') { champ += '"'; i++; }
+      else if (c === '"') guillemets = false;
+      else champ += c;
+    } else if (c === '"') guillemets = true;
+    else if (c === ',') { ligne.push(champ); champ = ''; }
+    else if (c === '\n') { ligne.push(champ); lignes.push(ligne); ligne = []; champ = ''; }
+    else if (c !== '\r') champ += c;
+  }
+  if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+
+  const titres = lignes[0].map(t => t.trim());
+  return lignes.slice(1)
+    .filter(l => l[0] && l[0].trim())          // ignorer les lignes vides
+    .map(l => {
+      const avis = {};
+      titres.forEach((t, i) => avis[t] = (l[i] || '').trim());
+      return avis;
+    });
+}
+
+// Des exemples, utilisés tant que LIEN_CSV n'est pas rempli
+const EXEMPLES = [
+  {numero_AVIS:'4003001', SERVICE:'A', statut:'TERMINEE', date_livraison:'20/12/2026', motif_blocage:''},
+  {numero_AVIS:'4003002', SERVICE:'B', statut:'EN COURS', date_livraison:'', motif_blocage:''},
+  {numero_AVIS:'4003004', SERVICE:'D', statut:'BLOQUEE', date_livraison:'', motif_blocage:'ATTENTE MATIERE'},
+  {numero_AVIS:'4003005', SERVICE:'E', statut:'TERMINEE', date_livraison:'22/12/2026', motif_blocage:''}
+];
+</script>
+</body>
+</html>

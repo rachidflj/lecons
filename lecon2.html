@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leçon 2 - Boutons, formulaire et tableau</title>
+
+<style>
+/* ---------- COULEURS (comme en leçon 1) ---------- */
+:root{
+  --bleu-marine:#163f6e;
+  --bleu:#1d5fa8;
+  --vert:#3f6b1c;
+  --rouge:#c62828;
+  --orange:#c77700;
+  --fond:#eef1ec;
+}
+body{margin:0;background:var(--fond);font-family:system-ui,sans-serif;color:#17201a}
+.bandeau{background:var(--bleu-marine);color:white;padding:24px 20px;text-align:center}
+.bandeau h1{margin:0}
+main{max-width:800px;margin:0 auto;padding:20px}
+h2{color:var(--bleu)}
+
+/* Une carte blanche pour chaque partie */
+.carte{background:white;border-radius:10px;padding:20px;margin-bottom:24px;
+       box-shadow:0 2px 6px rgba(0,0,0,.12)}
+
+/* =====================================================
+   1) LES BOUTONS
+   ===================================================== */
+.btn{
+  background:var(--bleu);      /* couleur du bouton */
+  color:white;                 /* couleur du texte */
+  border:none;                 /* pas de bordure grise */
+  border-radius:8px;           /* coins arrondis */
+  padding:12px 22px;           /* taille du bouton (haut/bas, gauche/droite) */
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;              /* la souris devient une main */
+  font-family:inherit;         /* même police que la page */
+}
+/* :hover = quand la souris passe dessus */
+.btn:hover{filter:brightness(1.15)}
+/* Variantes de couleur */
+.btn.vert{background:var(--vert)}
+.btn.rouge{background:var(--rouge)}
+.btn.orange{background:var(--orange)}
+/* Bouton "contour" : fond blanc, bordure bleue */
+.btn.contour{background:white;color:var(--bleu);border:2px solid var(--bleu)}
+
+/* =====================================================
+   2) LE FORMULAIRE
+   ===================================================== */
+label{display:block;font-weight:bold;margin:14px 0 6px}   /* étiquette au-dessus du champ */
+input,select{
+  width:100%;                  /* le champ prend toute la largeur */
+  padding:10px;
+  font-size:16px;
+  border:2px solid #c9d0c6;
+  border-radius:8px;
+  box-sizing:border-box;       /* la bordure est comptée dans la largeur */
+  background:white;
+  font-family:inherit;         /* même police que la page */
+}
+/* :focus = le champ dans lequel on est en train d'écrire */
+input:focus,select:focus{outline:none;border-color:var(--bleu)}
+/* Deux champs côte à côte */
+.ligne{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* =====================================================
+   3) LE TABLEAU
+   ===================================================== */
+table{width:100%;border-collapse:collapse}        /* bordures fusionnées */
+th{
+  background:var(--vert);color:white;            /* en-tête bleu */
+  text-align:left;padding:10px;
+}
+td{padding:10px;border-bottom:1px solid #dde3da}
+tr:nth-child(even) td{background:#f4f7f2}        /* une ligne sur deux en gris clair */
+tr:hover td{background:#e3eefa}                  /* ligne survolée en bleu clair */
+
+/* Les étiquettes de statut (pastilles colorées) */
+.pastille{color:white;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.termine{background:#2e7d32}
+.encours{background:var(--orange)}
+.bloque{background:var(--rouge)}
+.attente{background:#1565c0}
+
+/* Sur téléphone : les deux champs l'un sous l'autre */
+@media(max-width:600px){ .ligne{grid-template-columns:1fr} }
+</style>
+</head>
+
+<body>
+<div class="bandeau"><h1>Leçon 2 · Boutons, formulaire, tableau</h1></div>
+
+<main>
+
+  <!-- ========== 1) LES BOUTONS ========== -->
+  <div class="carte">
+    <h2>1. Les boutons</h2>
+    <button class="btn">Actualiser</button>
+    <button class="btn vert">Valider</button>
+    <button class="btn rouge">Supprimer</button>
+    <button class="btn contour">Annuler</button>
+    <button class="btn orange">Exporter</button>
+    <p>Passe la souris sur les boutons : ils s'éclaircissent (c'est le <b>:hover</b>).</p>
+  </div>
+
+  <!-- ========== 2) LE FORMULAIRE ========== -->
+  <div class="carte">
+    <h2>2. Le formulaire</h2>
+
+    <!-- label = l'étiquette ; for="..." doit être égal à l'id du champ -->
+    <label for="avis">Numéro d'avis</label>
+    <input id="avis" type="text" placeholder="Ex. 4003001">
+
+    <div class="ligne">
+      <div>
+        <label for="service">Service</label>
+        <input id="service" type="text" placeholder="Ex. 215">
+      </div>
+      <div>
+        <label for="date">Date de livraison</label>
+        <!-- type="date" : le navigateur affiche un calendrier -->
+        <input id="date" type="date">
+      </div>
+    </div>
+
+    <label for="statut">Statut</label>
+    <!-- select = une liste déroulante ; chaque option est un choix -->
+    <select id="statut">
+      <option>TERMINEE</option>
+      <option>EN COURS</option>
+      <option>BLOQUEE</option>
+      
+      <option>EN ATTENTE</option>
+    </select>
+    <label for="motif">Motif de blocage</label>
+<input id="motif" type="text" placeholder="Ex. Attente matière">
+
+    <p><button class="btn vert" id="ajouter">Ajouter au tableau</button></p>
+  </div>
+
+  <!-- ========== 3) LE TABLEAU ========== -->
+  <div class="carte">
+    <h2>3. Le tableau</h2>
+    <table>
+      <!-- thead = la ligne de titres ; th = une case de titre -->
+      <thead>
+        <tr><th>N° avis</th><th>Service</th><th>Date</th><th>Statut</th></tr>
+      </thead>
+      <!-- tbody = les lignes de données ; tr = une ligne ; td = une case -->
+      <tbody id="lignes">
+        <tr><td>4003001</td><td>215</td><td>20/12/2026</td><td><span class="pastille termine">TERMINEE</span></td></tr>
+        <tr><td>4003002</td><td>322</td><td>—</td><td><span class="pastille encours">EN COURS</span></td></tr>
+        <tr><td>4003004</td><td>234</td><td>—</td><td><span class="pastille bloque">BLOQUEE</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<!-- =====================================================
+     Un tout petit peu de JavaScript (ce sera la leçon 3) :
+     quand on clique sur "Ajouter au tableau", on lit le
+     formulaire et on ajoute une ligne au tableau.
+     ===================================================== -->
+<script>
+document.getElementById('ajouter').onclick = function(){
+  const avis    = document.getElementById('avis').value;
+  const service = document.getElementById('service').value;
+  const date    = document.getElementById('date').value;      // format 2026-12-26
+  const statut  = document.getElementById('statut').value;
+
+  if(!avis){ alert("Tape un numéro d'avis"); return; }
+
+  // choisir la couleur de la pastille selon le statut
+  let couleur = 'encours';
+  if(statut === 'TERMINEE') couleur = 'termine';
+  if(statut === 'BLOQUEE')  couleur = 'bloque';
+  if(statut === 'EN ATTENTE') couleur = 'attente';
+  if(statut === 'EN ATTENTE') couleur = 'attente';
+
+  // mettre la date au format français 26/12/2026
+  const dateFr = date ? date.split('-').reverse().join('/') : '—';
+
+  // ajouter la ligne à la fin du tableau
+  document.getElementById('lignes').innerHTML +=
+    `<tr><td>${avis}</td><td>${service}</td><td>${dateFr}</td>
+     <td><span class="pastille ${couleur}">${statut}</span></td></tr>`;
+
+  // vider le champ "Numéro d'avis" pour la saisie suivante
+  document.getElementById('avis').value = '';
+};
+</script>
+</body>
+</html>

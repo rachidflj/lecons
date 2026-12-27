@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leçon 1 - Couleurs, cases et images</title>
+
+<!-- ============================================================
+     PARTIE CSS : l'APPARENCE (couleurs, tailles, cases)
+     Tout ce qui est entre <style> et </style>
+     ============================================================ -->
+<style>
+/* 1) LES COULEURS : on les range dans des "variables" (--nom).
+      Changez un code ici, toute la page change.
+      Un code couleur = # + 6 caractères (rouge, vert, bleu).  */
+:root{
+  --bleu-marine:#163f6e;   /* fond du bandeau */
+  --bleu:#1d2ba8;          /* titres */
+  --vert:#7b4fb4;         /* carte verte (vert OCP) */
+  --or:#d7a531;            /* engrenage */
+  --fond:#eef1ec;          /* fond de la page */
+}
+
+/* La page entière */
+body{
+  margin:0;
+  background:var(--fond);            /* couleur de fond */
+  font-family:system-ui,sans-serif;  /* police */
+  color:#17201a;                     /* couleur du texte */
+}
+
+/* 2) LE BANDEAU BLEU (en haut) */
+.bandeau{
+  background:var(--bleu-marine);
+  padding:30px 20px;                 /* espace intérieur : haut/bas 30px, gauche/droite 20px */
+}
+
+/* 3) UNE CASE (on dit aussi "carte") : c'est un rectangle avec
+      un fond, un espace intérieur, des coins arrondis et une ombre */
+.carte-verte{
+  background:var(--vert);
+  color:white;
+  padding:24px;                      /* espace intérieur */
+  border-radius:30px;                /* coins arrondis */
+  border-bottom:6px solid #4fa3e0;   /* trait bleu ciel en bas */
+  max-width:700px;                   /* largeur maximale */
+  margin:0 auto;                     /* centre la case */
+  display:flex;                      /* met le logo et le titre côte à côte */
+  align-items:center;
+  gap:20px;                          /* espace entre logo et titre */
+}
+.carte-verte h1{margin:0;font-size:32px}
+
+/* 4) L'IMAGE (le logo) */
+.logo{
+  width:90px;                        /* largeur de l'image */
+  height:90px;
+  background:white;                  /* fond blanc autour du logo */
+  border-radius:10px;
+  padding:8px;
+  object-fit:contain;                /* l'image garde ses proportions */
+}
+
+/* 5) TROIS PETITES CASES ALIGNÉES (comme les indicateurs) */
+.cases{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);   /* 3 colonnes égales */
+  gap:16px;
+  max-width:700px;
+  margin:30px auto;
+  padding:0 20px;
+}
+.case{
+  background:white;
+  border-radius:8px;
+  padding:16px;
+  border-top:5px solid var(--bleu);      /* bordure colorée en haut */
+  box-shadow:0 2px 6px rgba(0,0,0,.12);  /* légère ombre */
+}
+.case small{color:#5b665e;font-weight:bold}
+.case b{display:block;font-size:34px}
+.case.verte{border-top-color:#2e7d32}     /* variante : bordure verte */
+.case.rouge{border-top-color:#c62828}     /* variante : bordure rouge */
+
+h2{color:var(--bleu);text-align:center}
+</style>
+</head>
+
+<!-- ============================================================
+     PARTIE HTML : le CONTENU (textes, cases, images)
+     ============================================================ -->
+<body>
+
+  <!-- Le bandeau bleu marine -->
+  <div class="bandeau">
+
+    <!-- La case verte -->
+    <div class="carte-verte">
+
+      <!-- UNE IMAGE : src = le nom du fichier image.
+           Mettez un fichier logo.png dans le même dossier que cette page. -->
+      <img class="logo" src="logo.png" alt="Logo">
+
+      <h1>Ma première plateforme<br>Ateliers Centraux</h1>
+    </div>
+  </div>
+
+  <h2>Indicateurs</h2>
+
+  <!-- Trois cases côte à côte -->
+  <div class="cases">
+    <div class="case"><small>Reçues</small><b>12</b></div>
+    <div class="case verte"><small>Terminées</small><b>8</b></div>
+    <div class="case rouge"><small>Urgentes</small><b>3</b></div>
+    <div class="case"><small>En attente</small><b>5</b></div>
+  </div>
+
+  <!-- UN DESSIN fait en code (SVG) : un engrenage doré.
+       Pas besoin de fichier image : la forme est décrite par du code. -->
+  <div style="text-align:center">
+    <svg width="120" height="120" viewBox="-60 -60 120 120">
+      <g fill="#d7a531">
+        <circle r="38"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3" transform="rotate(45)"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3" transform="rotate(90)"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3" transform="rotate(135)"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3" transform="rotate(180)"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3" transform="rotate(225)"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3" transform="rotate(270)"/>
+        <rect x="-8" y="-56" width="16" height="20" rx="3" transform="rotate(315)"/>
+      </g>
+      <circle r="14" fill="#eef1ec"/>
+    </svg>
+  </div>
+
+</body>
+</html>
